@@ -43,6 +43,13 @@ done
 "$box" help agent | grep -F "$room/resources/packs" > /dev/null ||
     fail "box help agent does not name the packs in $room/resources"
 
+if [ "$(uname -s)" = Darwin ]; then
+    download=$(brew --cache --cask "$cask")
+    case "$download" in
+        *.dmg) /usr/bin/xcrun stapler validate "$download" ;;
+    esac
+fi
+
 echo "==> Box run"
 # Not under /tmp, which a box on Linux may write to, so the outside-write check means something.
 home=$(mktemp -d "${RUNNER_TEMP:-$HOME}/box-cask-test.XXXXXX")
