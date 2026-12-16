@@ -16,7 +16,7 @@ cask "box" do
 
       # Gatekeeper rejects even stapled images from a sandboxed preflight_steps command on macOS 15.
       # Use the third-party tap hook to check the original download before linking box.
-      preflight do # rubocop:disable Cask/InstallSteps
+      preflight do
         system_command "/usr/sbin/spctl",
                        args: ["--assess", "--type", "open", "--context", "context:primary-signature",
                               cask.download.to_s]
