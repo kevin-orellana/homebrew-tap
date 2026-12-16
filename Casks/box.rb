@@ -14,8 +14,9 @@ cask "box" do
     else
       url "https://github.com/strands-agents/box/releases/download/v#{version}/box-cli-v#{version}-aarch64-apple-darwin.dmg"
 
-      # Ask Gatekeeper to read the ticket on the downloaded image before linking box.
-      preflight do
+      # Gatekeeper rejects even stapled images from a sandboxed preflight_steps command on macOS 15.
+      # Use the third-party tap hook to check the original download before linking box.
+      preflight do # rubocop:disable Cask/InstallSteps
         system_command "/usr/sbin/spctl",
                        args: ["--assess", "--type", "open", "--context", "context:primary-signature",
                               cask.download.to_s]

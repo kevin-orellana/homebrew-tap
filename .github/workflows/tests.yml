@@ -74,6 +74,9 @@ jobs:
       - name: Install
         run: brew install --cask strands-agents/tap/box
 
+      - name: Reinstall
+        run: brew reinstall --cask strands-agents/tap/box
+
       - name: Test
         run: .github/tests/box.sh
 
