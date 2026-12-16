@@ -88,6 +88,15 @@ jobs:
       - name: Test
         run: .github/tests/box.sh
 
+      # stapler validate contacts Apple. Keep that check out of the offline install test.
+      - name: Validate the disk image ticket with Apple
+        if: runner.os == 'macOS'
+        run: |
+          image=$(brew --cache --cask strands-agents/tap/box)
+          case "$image" in
+            *.dmg) /usr/bin/xcrun stapler validate "$image" ;;
+          esac
+
       - name: Uninstall
         run: |
           brew uninstall --cask box

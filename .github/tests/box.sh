@@ -21,8 +21,12 @@ box="$(brew --prefix)/bin/box"
 if [ "$(uname -s)" = Darwin ]; then
     echo "==> Signatures"
     team=94KV3E626L
+    download=$(brew --cache --cask "$cask")
     for program in box strands-box-sock-alias strands-box-contain-trampoline; do
         /usr/bin/codesign --verify --strict --verbose=2 "$room/$program"
+        case "$download" in
+            *.dmg) /usr/bin/codesign --verify --strict -R=notarized "$room/$program" ;;
+        esac
         details=$(/usr/bin/codesign --display --verbose=4 "$room/$program" 2>&1)
         grep -Fx "TeamIdentifier=$team" <<< "$details" > /dev/null ||
             fail "$program is not signed by team $team"
@@ -42,13 +46,6 @@ done
 [ "$("$box" --version)" = "box $version" ] || fail "box --version does not print box $version"
 "$box" help agent | grep -F "$room/resources/packs" > /dev/null ||
     fail "box help agent does not name the packs in $room/resources"
-
-if [ "$(uname -s)" = Darwin ]; then
-    download=$(brew --cache --cask "$cask")
-    case "$download" in
-        *.dmg) /usr/bin/xcrun stapler validate "$download" ;;
-    esac
-fi
 
 echo "==> Box run"
 # Not under /tmp, which a box on Linux may write to, so the outside-write check means something.
