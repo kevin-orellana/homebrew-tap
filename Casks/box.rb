@@ -7,20 +7,21 @@ cask "box" do
          x86_64_linux: "f484ec25f7c3f88b214a5321b00416912d4a5fac05cd09599fca30cb7003d92a"
 
   # Keep the published URL and checksum for the last archive-only release.
-  archive_only = version == "0.4.1"
+  release_version = version.to_s
   on_macos do
-    if archive_only
+    if release_version == "0.4.1"
       url "https://github.com/strands-agents/box/releases/download/v#{version}/box-cli-v#{version}-aarch64-apple-darwin.tar.gz"
     else
       url "https://github.com/strands-agents/box/releases/download/v#{version}/box-cli-v#{version}-aarch64-apple-darwin.dmg"
 
-      # Gatekeeper rejects even stapled images from a sandboxed preflight_steps command on macOS 15.
-      # Use the third-party tap hook to check the original download before linking box.
-      preflight do
-        system_command "/usr/sbin/spctl",
-                       args: ["--assess", "--type", "open", "--context", "context:primary-signature",
-                              cask.download.to_s]
-      end
+      # Register the image's notarization ticket with Gatekeeper before Homebrew links box.
+      image = ::CurlDownloadStrategy.new(url.to_s, token, release_version).cached_location
+      installer script: {
+        executable: "/usr/sbin/spctl",
+        args:       ["--assess", "--type", "open", "--context", "context:primary-signature", image.to_s],
+      }
+      # The assessment installs no files. Homebrew removes the binary link and staged files.
+      uninstall delete: []
     end
 
     depends_on arch: :arm64
